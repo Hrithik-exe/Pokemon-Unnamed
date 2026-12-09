@@ -1,0 +1,183 @@
+// Local IDs matching the Object Events we will place in Porymap on LegendIntroStage
+const LOCALID_REGIGIGAS = 1
+const LOCALID_REGIROCK  = 2
+const LOCALID_REGICE    = 3
+const LOCALID_REGISTEEL = 4
+const LOCALID_REGIELEKI = 5
+const LOCALID_REGIDRAGO = 6
+
+mapscripts LegendIntroStage_MapScripts {
+    // Runs on every frame while VAR_LONG_WALKER_INTRO_STATE == 0
+    MAP_SCRIPT_ON_FRAME_TABLE [
+        VAR_LONG_WALKER_INTRO_STATE, 0: LegendIntroStage_EventScript_PlayLegend
+    ]
+    // Hides the player sprite and Regis before the screen fades in
+    MAP_SCRIPT_ON_TRANSITION {
+        if (var(VAR_LONG_WALKER_INTRO_STATE) == 0) {
+            hideobjectat(OBJ_EVENT_ID_PLAYER, MAP_LEGEND_INTRO_STAGE)
+            setobjectxyperm(LOCALID_REGIGIGAS, 12, 6)
+            setobjectxyperm(LOCALID_REGIROCK, 0, 0)
+            setobjectxyperm(LOCALID_REGICE, 0, 0)
+            setobjectxyperm(LOCALID_REGISTEEL, 0, 0)
+            setobjectxyperm(LOCALID_REGIELEKI, 0, 0)
+            setobjectxyperm(LOCALID_REGIDRAGO, 0, 0)
+        }
+    }
+}
+
+script LegendIntroStage_EventScript_PlayLegend {
+    lockall
+
+    // --- ACT 1: BLACK SCREEN OPENING (Verses 1 - 3) ---
+    // Screen starts completely black from New Game fade
+    playbgm(MUS_LITTLEROOT, FALSE)
+    setweather(WEATHER_RAIN)
+    doweather
+
+    msgbox(format("Come closer. The lamp is lit,\nand the rain is in no hurry."), MSGBOX_DEFAULT)
+    closemessage
+
+    msgbox(format("The old people tell it this way.\nThis land was not always here."), MSGBOX_DEFAULT)
+    closemessage
+
+    msgbox(format("Long ago it lay far across the sea,\nbeside lands months away by ship."), MSGBOX_DEFAULT)
+    closemessage
+
+    // --- ACT 2: THE LONG WALKER RISES (Verses 4 - 8) ---
+    // Fade in from black to reveal the ocean, rain, and Regigigas
+    fadescreen(FADE_FROM_BLACK)
+    playse(SE_THUNDER)
+    setvar(VAR_0x8004, 2)  // Vertical shake power
+    setvar(VAR_0x8005, 2)  // Horizontal shake power
+    setvar(VAR_0x8006, 12) // Number of shakes
+    setvar(VAR_0x8007, 4)  // Shake speed
+    special(ShakeCamera)
+    waitstate
+
+    msgbox(format("Then a giant rose from the deep,\nolder than the first monsoon."), MSGBOX_DEFAULT)
+    closemessage
+
+    playmoncry(SPECIES_REGIGIGAS, CRY_MODE_NORMAL)
+    waitmoncry
+    msgbox(format("Now we call it the Long Walker.\nIts footsteps were the tides."), MSGBOX_DEFAULT)
+    closemessage
+
+    // Animate Regigigas pulling the land westward/northward
+    applymovement(LOCALID_REGIGIGAS, Movement_LongWalkerPull)
+    msgbox(format("It took hold of the land and\nbegan to pull. For ages it pulled."), MSGBOX_DEFAULT)
+    waitmovement(LOCALID_REGIGIGAS)
+    closemessage
+
+    playse(SE_THUNDER2)
+    msgbox(format("Through storm and tide it dragged\nthe land north, until it met"), MSGBOX_DEFAULT)
+    closemessage
+
+    applymovement(LOCALID_REGIGIGAS, Movement_LongWalkerStop)
+    waitmovement(LOCALID_REGIGIGAS)
+    special(ShakeCamera)
+    waitstate
+    msgbox(format("the great mountain wall. There,\nthe giant stopped, and lay down."), MSGBOX_DEFAULT)
+    closemessage
+
+    // --- ACT 3: SHAPING THE FIVE COMPANIONS (Verses 9 - 13) ---
+    msgbox(format("Before it slept, it shaped five\ncompanions to keep it company."), MSGBOX_DEFAULT)
+    closemessage
+
+    // Flash screen and bring the 5 Regis into view around Regigigas
+    fadescreen(FADE_TO_WHITE)
+    playse(SE_M_HYPER_BEAM)
+    setobjectxy(LOCALID_REGIROCK, 4, 4)
+    setobjectxy(LOCALID_REGICE, 10, 4)
+    setobjectxy(LOCALID_REGISTEEL, 3, 7)
+    setobjectxy(LOCALID_REGIELEKI, 11, 7)
+    setobjectxy(LOCALID_REGIDRAGO, 7, 9)
+    fadescreen(FADE_FROM_WHITE)
+
+    msgbox(format("One of stone, one of ice, one of\niron, one of spark, one of dragon."), MSGBOX_DEFAULT)
+    closemessage
+
+    // Scatter the five companions outward
+    applymovement(LOCALID_REGIROCK, Movement_ScatterNorthWest)
+    applymovement(LOCALID_REGICE, Movement_ScatterNorthEast)
+    applymovement(LOCALID_REGISTEEL, Movement_ScatterWest)
+    applymovement(LOCALID_REGIELEKI, Movement_ScatterEast)
+    applymovement(LOCALID_REGIDRAGO, Movement_ScatterSouth)
+    waitmovement(0)
+
+    msgbox(format("They slept far apart, each one\nleft where the giant had put it."), MSGBOX_DEFAULT)
+    closemessage
+
+    msgbox(format("And the land stayed where it was put.\nThe sea kept to its place."), MSGBOX_DEFAULT)
+    closemessage
+
+    playse(SE_M_SURF)
+    msgbox(format("They say the sea never forgave it.\nEach monsoon, it asks for it back."), MSGBOX_DEFAULT)
+    closemessage
+
+    // --- ACT 4: THE PEOPLE & THE LONG SETTLING (Verses 14 - 21) ---
+    // Fade to black for the closing verses
+    fadescreen(FADE_TO_BLACK)
+
+    msgbox(format("Then people came, and built homes\non the land the giant left behind."), MSGBOX_DEFAULT)
+    closemessage
+
+    msgbox(format("On the first night of the rains,\nwe light a lamp for the giant,"), MSGBOX_DEFAULT)
+    closemessage
+
+    msgbox(format("so it knows it is not forgotten,\nand sleeps, wherever it lies."), MSGBOX_DEFAULT)
+    closemessage
+
+    msgbox(format("That is the legend. That is all\nthe story-lamps still tell."), MSGBOX_DEFAULT)
+    closemessage
+
+    msgbox(format("My grandmother said there was\none more verse. Nobody kept it."), MSGBOX_DEFAULT)
+    closemessage
+
+    msgbox(format("Now the south coast sinks a little\neach monsoon. Nobody's fault."), MSGBOX_DEFAULT)
+    closemessage
+
+    msgbox(format("They call it the Long Settling.\nThe houses lean. We lean back."), MSGBOX_DEFAULT)
+    closemessage
+
+    msgbox(format("But that is an old story.\nThe news says something new."), MSGBOX_DEFAULT)
+    closemessage
+
+    // Advance state to 1 and warp directly in front of the downstairs TV at (4, 6)
+    setvar(VAR_LONG_WALKER_INTRO_STATE, 1)
+    playse(SE_PC_OFF)
+    warpsilent(MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F, 4, 6)
+    waitstate
+    releaseall
+}
+
+// --- MOVEMENT DATA ---
+movement Movement_LongWalkerPull {
+    walk_slow_left * 3
+}
+
+movement Movement_LongWalkerStop {
+    walk_slow_left * 2
+    face_down
+}
+
+movement Movement_ScatterNorthWest {
+    walk_up * 2
+    walk_left * 2
+}
+
+movement Movement_ScatterNorthEast {
+    walk_up * 2
+    walk_right * 2
+}
+
+movement Movement_ScatterWest {
+    walk_left * 3
+}
+
+movement Movement_ScatterEast {
+    walk_right * 3
+}
+
+movement Movement_ScatterSouth {
+    walk_down * 2
+}

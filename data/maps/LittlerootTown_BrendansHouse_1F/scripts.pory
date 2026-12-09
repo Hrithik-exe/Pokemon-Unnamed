@@ -1,0 +1,65 @@
+const LOCALID_MOM = 1
+
+mapscripts LittlerootTown_BrendansHouse_1F_MapScripts {
+    MAP_SCRIPT_ON_TRANSITION {
+        // Make sure player sprite is visible again after the black-screen intro
+        showobjectat(OBJ_EVENT_ID_PLAYER, MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F)
+        if (var(VAR_LONG_WALKER_INTRO_STATE) == 1) {
+            // Place Mom near the kitchen table watching or reacting
+            setobjectxyperm(LOCALID_MOM, 7, 5)
+            setobjectmovementtype(LOCALID_MOM, MOVEMENT_TYPE_FACE_LEFT)
+        }
+    }
+    MAP_SCRIPT_ON_FRAME_TABLE [
+        VAR_LONG_WALKER_INTRO_STATE, 1: BrendansHouse_1F_EventScript_TVNewsReveal
+    ]
+}
+
+script BrendansHouse_1F_EventScript_TVNewsReveal {
+    lockall
+    // Ensure the player is facing up toward the TV at (4, 5)
+    turnobject(OBJ_EVENT_ID_PLAYER, DIR_NORTH)
+    delay(30)
+
+    // TV News Broadcast finishes playing
+    playse(SE_PIN)
+    applymovement(OBJ_EVENT_ID_PLAYER, Common_Movement_ExclamationMark)
+    waitmovement(0)
+    delay(30)
+
+    msgbox(format("NEWS ANCHOR: …unusual seismic readings\nalong the southern coast continue.\p"
+                  "Officials advise coastal towns to\nprepare early for the monsoon season."), MSGBOX_DEFAULT)
+    closemessage
+
+    // TV clicks off
+    playse(SE_PC_OFF)
+    waitse
+    delay(20)
+
+    // Mom notices you watching the news
+    applymovement(LOCALID_MOM, Common_Movement_FaceLeft)
+    waitmovement(0)
+    msgbox(format("MOM: Still listening to those old\nmonsoon broadcasts, {PLAYER}?\p"
+                  "Come on, don't stay glued to the TV\nall morning!"), MSGBOX_DEFAULT)
+    closemessage
+
+    // Mark intro completely finished so nothing replays
+    setvar(VAR_LONG_WALKER_INTRO_STATE, 2)
+    setvar(VAR_LITTLEROOT_INTRO_STATE, 7) // Bypasses vanilla clock/truck states
+    releaseall
+}
+
+// Interactive TV script when the player presses A on tile (4, 5) later
+script BrendansHouse_1F_EventScript_TV {
+    lockall
+    msgbox(format("The TV is showing a weather map of\nthe southern coast."), MSGBOX_SIGN)
+    releaseall
+}
+
+// Mom dialogue when spoken to normally
+script BrendansHouse_1F_EventScript_Mom {
+    lock
+    faceplayer
+    msgbox(format("MOM: Be careful if you head out.\nThe rain clouds look heavy today."), MSGBOX_DEFAULT)
+    release
+}
